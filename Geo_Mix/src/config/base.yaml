@@ -1,0 +1,66 @@
+# ============================================================================
+# GeoMix Base Configuration
+# Whisper-Base + Llama 3.2-1B
+# ============================================================================
+
+model:
+  audio_encoder: "openai/whisper-base"
+  video_encoder_path: null  # Path to AV-HuBERT checkpoint
+  llm_name: "meta-llama/Llama-3.2-1B"
+  common_dim: 1024
+  manifold_dim: 128
+  num_heads: 8
+  num_attention_layers: 4
+  curvature_hidden_dim: 512
+  attention_dropout: 0.1
+  enable_diffusion: true
+  diffusion_steps: 1000
+  ddim_steps: 50
+  lora_rank: 16
+
+training:
+  batch_size: 8
+  gradient_accumulation_steps: 4
+  learning_rate: 1.0e-4
+  weight_decay: 0.01
+  warmup_steps: 1000
+  max_steps: 100000
+  lr_scheduler: "cosine"
+  max_grad_norm: 1.0
+  fp16: true
+  seed: 42
+
+  # Loss weights (Eq. 25)
+  lambda_geo: 0.01
+  lambda_diff: 0.1
+  lambda_cons: 0.001
+
+data:
+  dataset: "lrs3"
+  data_root: "./data/lrs3"
+  train_split: "train"
+  val_split: "val"
+  test_split: "test"
+  max_audio_length: 160000  # 10 seconds at 16kHz
+  max_video_length: 75      # ~3 seconds at 25fps
+  max_text_length: 256
+  num_workers: 4
+
+  # Noise augmentation
+  noise_augmentation: true
+  noise_type: "babble"
+  snr_range: [-5.0, 7.5]
+
+evaluation:
+  metrics: ["wer"]
+  beam_size: 5
+  max_decode_length: 256
+
+logging:
+  project_name: "geomix"
+  log_every_n_steps: 50
+  save_every_n_steps: 5000
+  eval_every_n_steps: 2500
+  checkpoint_dir: "./checkpoints/base"
+  use_wandb: false
+  use_tensorboard: true
